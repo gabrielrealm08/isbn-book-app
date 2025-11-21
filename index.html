@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Classy ISBN Book Search</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --secondary: #06b6d4;
+      --accent: #10b981;
+      --light-bg: #f1f5f9;
+      --dark-bg: #232946;
+      --glass-bg: rgba(255,255,255,0.55);
+      --shadow: 0 4px 24px rgba(55, 74, 119, 0.12), 0 1.5px 6px rgba(16, 185, 129, 0.07);
+      --glass-blur: blur(12px);
+    }
+    body {
+      margin: 0; 
+      min-height: 100vh;
+      background: linear-gradient(115deg, var(--primary) 0%, var(--accent) 100%);
+      display: flex; 
+      flex-direction: column; 
+      align-items: center;
+      justify-content: flex-start;
+      font-family: 'Segoe UI', 'Ubuntu', 'Roboto', Arial, sans-serif;
+      color: #232946;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    header {
+      margin-top: 38px;
+      text-align: center;
+      background: linear-gradient(90deg, var(--primary) 10%, var(--secondary) 60%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 2.2rem;
+      letter-spacing: 2px;
+      font-weight: bold;
+      user-select: none;
+      text-shadow: 0 2px 18px rgba(16,185,129,0.10);
+    }
+    .searchbox {
+      margin: 32px 0 12px 0;
+      padding: 32px 23px 20px 23px;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 320px;
+      max-width: 96vw;
+      border: 1px solid #e0e7ef;
+      position: relative;
+    }
+    .searchbar-row {
+      display: flex;
+      gap: 0.7rem;
+      width: 100%;
+      justify-content: center;
+    }
+    input[type=text] {
+      width: 220px;
+      font-size: 1rem;
+      padding: 10px 15px;
+      border-radius: 6px;
+      border: 1.5px solid #d2d6f3;
+      outline: none;
+      transition: border 0.2s;
+      box-shadow: 0 2px 8px rgba(96,165,250,0.14);
+    }
+    input[type=text]:focus {
+      border: 1.5px solid var(--secondary);
+      background: #f8fafc;
+    }
+    button {
+      padding: 9px 20px;
+      font-size: 1.06rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: linear-gradient(90deg, var(--primary) 55%, var(--accent) 100%);
+      color: white;
+      font-weight: 500;
+      transition: box-shadow .18s, background .20s, transform .12s;
+      box-shadow: 0 2px 14px rgba(59,130,246,0.12);
+    }
+    button:hover {
+      background: linear-gradient(-120deg, var(--secondary) 40%, var(--accent) 100%);
+      transform: scale(1.03);
+      box-shadow: 0 6px 28px rgba(16, 185, 129,0.14), 0 1.5px 6px rgba(16, 185, 129, 0.11);
+    }
+    #clearBtn {
+      background: #ef4444;
+      background: linear-gradient(90deg, #ef4444 60%, #fb7185 100%);
+      margin-left: 14px;
+      color: #fff;
+    }
+    #clearBtn:hover {
+      background: linear-gradient(100deg, #be123c 10%, #fb7185 95%);
+    }
+
+    .results-wrap {
+      width: 100%;
+      max-width: 520px;
+      margin-top: 38px;
+      min-height: 120px;
+      margin-bottom: 40px;
+      position: relative;
+    }
+    #results {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      margin: 0;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      border-radius: 18px;
+      display: flex;
+      align-items: stretch;
+      box-shadow: var(--shadow);
+      border: 1px solid #e0e7ef;
+      transition: transform .15s, box-shadow .15s;
+      overflow: hidden;
+      animation: fadeIn .55s cubic-bezier(.23,.93,.29,1.03);
+    }
+    .card:hover {
+      box-shadow: 0 10px 32px rgba(16, 185, 129,0.19);
+      transform: translateY(-4px) scale(1.015);
+      border-color: var(--primary);
+    }
+    .cover {
+      width: 110px;
+      min-width: 110px;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 15px 0 0 15px;
+      background: linear-gradient(120deg, #fbe7e9 50%, #ecfeff 100%);
+      border-right: 2px solid #e0e7ef;
+      box-shadow: 4px 0 13px -10px var(--primary);
+      margin: 0;
+    }
+    .no-cover {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: repeating-linear-gradient(45deg, #e2e8f0 0px, #e7f3ff 6px, #e2e8f0 12px);
+      color: #8589ae;
+      font-size:1.6rem;
+      font-weight: bold;
+      width: 110px;
+      min-width: 110px;
+      height: 150px;
+      border-radius: 15px 0 0 15px;
+      border-right: 2px solid #e0e7ef;
+    }
+    .info {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+    }
+    .title {
+      font-size: 1.12em;
+      font-weight: bold;
+      margin-bottom: 4px;
+      background: linear-gradient(90deg, var(--primary) 40%, var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 1px 0 #f1f5f9;
+      letter-spacing: 0.5px;
+    }
+    .author {
+      color: var(--primary);
+      font-weight: 500;
+      margin-bottom: 2px;
+      font-size: 1.04em;
+    }
+    .published {
+      color: #63677b;
+      font-size: 0.93em;
+      margin-bottom: 2px;
+    }
+    .desc {
+      font-size: 0.94em;
+      margin-top: 9px;
+      color: #334155;
+      opacity: .92;
+      font-style: italic;
+      letter-spacing: 0.07em;
+    }
+
+    /* Loader */
+    .loader {
+      margin: 46px auto 26px auto;
+      border: 4px solid #e2e9f3;
+      border-radius: 50%;
+      border-top: 4px solid var(--primary);
+      width: 44px;
+      height: 44px;
+      animation: spin 1s linear infinite;
+      box-shadow: 0 2px 1px rgba(16, 185, 129, 0.07);
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(26px);}
+      to   {opacity: 1; transform: translateY(0);}
+    }
+    @media (max-width: 600px) {
+      .searchbox { min-width: 98vw;}
+      .results-wrap, #results { max-width: 99vw;}
+      .card { flex-direction: column; align-items: stretch;}
+      .cover, .no-cover { border-radius: 14px 14px 0 0; width: 100%; min-width:unset; height: 155px;}
+    }
+    /* Subtle gradient lines */
+    .searchbox:after {
+      content: "";
+      display: block;
+      width: 66%;
+      height: 2.5px;
+      margin: 20px auto 0;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--primary) 35%, #38bdf8 64%, #e5e7eb 90%);
+      opacity: .08;
+    }
+  
+  </style>
+</head>
+<body>
+  <header>
+    📚 Classy ISBN&nbsp;Book Search
+  </header>
+  <section class="searchbox">
+    <div class="searchbar-row">
+      <input type="text" id="searchInput" placeholder="Enter ISBN or Book Name…" autocomplete="off" spellcheck="false" 
+             maxlength="48" aria-label="ISBN or Book Name">
+      <button id="searchBtn" onclick="searchBook()">Search</button>
+      <button id="clearBtn" onclick="clearResults()" style="display:none;">Clear</button>
+    </div>
+    <small style="margin-top:14px; color: #8396b5; font-size:.96em;">
+      Search by ISBN (e.g. <span style="font-family:monospace;">9780140328721</span>) or title (e.g. Harry Potter)
+    </small>
+  </section>
+  <div class="results-wrap">
+    <div id="results"></div>
+    <div id="loader" style="display:none;" class="loader"></div>
+  </div>
+<script>
+// Helper: Escapes special HTML
+function esc(str) {
+  return String(str).replace(/[&<>"']/g, 
+    m => (
+      {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]
+    )
+  );
+}
+
+// Show/Hide loader
+function setLoading(loading) {
+  document.getElementById('loader').style.display = loading ? 'block' : 'none';
+}
+function showClearBtn(show) {
+  document.getElementById('clearBtn').style.display = show ? '' : 'none';
+}
+
+// Main entry
+async function searchBook() {
+  const searchInput = document.getElementById('searchInput');
+  const query = searchInput.value.trim();
+  const resultsDiv = document.getElementById('results');
+  if (!query) {
+    resultsDiv.innerHTML = `<div class="desc">Please enter an ISBN number or book name.</div>`;
+    return;
+  }
+  setLoading(true);
+  showClearBtn(false);
+  resultsDiv.innerHTML = '';
+  try {
+    // ISBN pattern (numbers, maybe dash, min 10)
+    const isbnPattern = /^[0-9\-]{10,}$/;
+    if (isbnPattern.test(query.replace(/-/g, ''))) {
+      await searchByISBN(query.replace(/-/g, ''));
+    } else {
+      await searchByTitle(query);
+    }
+  } finally {
+    setLoading(false);
+    showClearBtn(true);
+  }
+}
+
+// Fetch and display by ISBN
+async function searchByISBN(isbn) {
+  const resultsDiv = document.getElementById('results');
+  const apiURL = `https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`;
+  const res = await fetch(apiURL);
+  const data = await res.json();
+  const book = data[`ISBN:${isbn}`];
+  if (book) {
+    resultsDiv.innerHTML = bookCard(book);
+  } else {
+    resultsDiv.innerHTML = `<div class="desc">No book found for ISBN <b>${esc(isbn)}</b>.<br>
+      <span style="font-size:.95em;text-decoration:underline;cursor:pointer;" onclick="clearResults()">Try again</span>.
+    </div>`;
+  }
+}
+
+// Fetch and display by title via /search.json
+async function searchByTitle(title) {
+  const resultsDiv = document.getElementById('results');
+  const apiURL = `https://openlibrary.org/search.json?q=${encodeURIComponent(title)}`;
+  const res = await fetch(apiURL);
+  const data = await res.json();
+  if (data.docs && data.docs.length > 0) {
+    // Limit results for clarity (top 8)
+    resultsDiv.innerHTML = data.docs.slice(0, 8).map(book => bookCard({
+      title: book.title,
+      authors: book.author_name ? book.author_name.map(n => ({ name: n })) : [],
+      cover: book.cover_i ? { large: `https://covers.openlibrary.org/b/id/${book.cover_i}-L.jpg`} : null,
+      publish_date: book.first_publish_year,
+      description: book.subtitle || ''
+    })).join('');
+  } else {
+    resultsDiv.innerHTML = `<div class="desc">No books found for search <b>${esc(title)}</b>.
+      <br><span style="font-size:.95em;text-decoration:underline;cursor:pointer;" onclick="clearResults()">Try again</span>.</div>`;
+  }
+}
+
+function bookCard(book) {
+  const coverURL = book.cover && book.cover.large
+    ? esc(book.cover.large)
+    : '';
+  const authors = (book.authors && book.authors.length)
+    ? esc(book.authors.map(a => a.name).join(", "))
+    : 'Unknown Author';
+  const pub = book.publish_date || book.published || 'Unknown';
+  // Show book description/subtitle if present
+  const desc = book.description
+    ? `<div class="desc">${esc(
+        typeof book.description==='object' && book.description.value
+          ? book.description.value : book.description
+      )}</div>`
+    : '';
+  return `<div class="card">
+    ${
+      coverURL
+        ? `<img src="${coverURL}" alt="cover" class="cover">`
+        : `<div class="no-cover">&#128214;</div>`
+    }
+    <div class="info">
+      <div class="title">${!book.title ? "" : esc(book.title)}</div>
+      <div class="author"><b>Author:</b> ${authors}</div>
+      <div class="published"><b>Published:</b> ${esc(pub)}</div>
+      ${desc}
+    </div>
+  </div>`;
+}
+
+function clearResults() {
+  document.getElementById('results').innerHTML = "";
+  document.getElementById('searchInput').value = "";
+  showClearBtn(false);
+  document.getElementById('searchInput').focus();
+}
+
+// Allow pressing Enter to search
+document.getElementById('searchInput').addEventListener('keypress', function(ev){
+  if (ev.key === 'Enter') {
+    ev.preventDefault();
+    searchBook();
+  }
+});
+// Focus input on load!
+window.onload = function() {
+  setTimeout(() => {
+    document.getElementById('searchInput').focus();
+  }, 400);
+};
+
+</script>
+</body>
+</html>
